@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Matematika di Dunia Data 🤖</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="game-container">
+        <h1>Petualangan Matematika di Dunia Data 🌐</h1>
+        
+        <div id="info-bar">
+            <div id="robot-avatar">
+                🤖
+            </div>
+            <p id="message">Halo! Bantu aku jelajahi data ya! 🌟</p>
+            <div id="score-display">
+                Skor: <span id="score">0</span>
+            </div>
+        </div>
+
+        <div id="game-area">
+            <h2 id="level-display">Level 1: Penjumlahan</h2>
+            
+            <div id="question-box">
+                <p id="question-text">Siap untuk soal pertama?</p>
+            </div>
+            
+            <div id="answer-area">
+                <input type="text" id="answer-input" placeholder="Masukkan jawabanmu di sini..." onkeypress="if(event.key === 'Enter') checkAnswer()">
+                <button onclick="checkAnswer()">Cek Jawaban ✅</button>
+            </div>
+            
+            <p id="feedback-text" class="hidden"></p>
+        </div>
+
+        <div id="scoreboard" class="hidden">
+            <h2>🎉 Selesai! Papan Skor Akhir 🎉</h2>
+            <p id="final-score">Skor Akhir Kamu: 0</p>
+            <p>Hebat! Kamu sudah membantu Petualang menjelajah Data! 💖</p>
+            <button onclick="startGame()">Main Lagi?</button>
+        </div>
+        
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+/* Mengatur tampilan dasar untuk seluruh halaman */
+body {
+    font-family: 'Comic Sans MS', cursive, sans-serif; /* Font ceria */
+    background: linear-gradient(135deg, #87CEEB 0%, #ADD8E6 100%); /* Warna latar biru cerah seperti langit digital */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    color: #333;
+    padding: 20px;
+}
+
+/* Kotak utama game */
+#game-container {
+    background-color: #FFFFFF; /* Latar putih bersih */
+    border: 10px solid #FFD700; /* Border emas ceria */
+    border-radius: 25px;
+    padding: 30px;
+    text-align: center;
+    width: 100%;
+    max-width: 650px; /* Ukuran maksimal agar nyaman di HP/PC */
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+h1 {
+    color: #FF6347; /* Warna merah-oranye cerah */
+    font-size: 2.5em; /* Font besar */
+    margin-bottom: 20px;
+}
+
+h2 {
+    color: #1E90FF; /* Warna biru terang */
+    font-size: 1.8em;
+}
+
+/* Bar Informasi (Avatar & Skor) */
+#info-bar {
+    display: flex;
+    flex-wrap: wrap; /* Agar responsif di HP */
+    justify-content: space-between;
+    align-items: center;
+    background-color: #F0FFF0; /* Warna hijau muda */
+    padding: 10px 20px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+    border: 2px solid #3CB371;
+}
+
+#robot-avatar {
+    font-size: 3em; /* Karakter besar dan lucu */
+    animation: bounce 1s infinite alternate; /* Animasi kecil memberi semangat */
+}
+
+@keyframes bounce {
+    from { transform: translateY(0px); }
+    to { transform: translateY(-5px); }
+}
+
+#message {
+    flex-grow: 1; /* Agar pesan bisa mengambil ruang */
+    margin: 10px 15px; /* Margin untuk mobile */
+    font-size: 1.1em;
+    font-weight: bold;
+    color: #4B0082; /* Warna ungu */
+    text-align: left;
+}
+
+#score-display {
+    font-size: 1.5em;
+    font-weight: bold;
+    color: #FF4500; /* Warna oranye terang */
+}
+
+/* Area Soal */
+#question-box {
+    background-color: #FFE4B5; /* Latar kuning muda */
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    border: 3px dashed #FFA07A;
+    min-height: 100px; /* Tinggi minimum agar stabil */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#question-text {
+    font-size: 2.5em; /* Font soal sangat besar dan jelas */
+    font-weight: 700;
+    color: #008080; /* Warna teal */
+    margin: 0;
+}
+
+/* Area Jawaban */
+#answer-area {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+#answer-input {
+    padding: 10px;
+    font-size: 1.5em;
+    border: 3px solid #6A5ACD; /* Border ungu */
+    border-radius: 10px;
+    width: 100%;
+    max-width: 250px;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+button {
+    background-color: #32CD32; /* Warna hijau cerah */
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.2em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.1s;
+}
+
+button:hover {
+    background-color: #228B22; /* Warna hijau lebih gelap saat dihover */
+}
+
+button:active {
+    transform: scale(0.98); /* Efek tombol ditekan */
+}
+
+/* Teks Umpan Balik */
+#feedback-text {
+    font-size: 1.8em;
+    font-weight: bold;
+    min-height: 40px; /* Jaga agar kotak tidak bergeser */
+}
+
+.correct {
+    color: #3CB371; /* Hijau untuk jawaban benar */
+}
+
+.wrong {
+    color: #FF4500; /* Oranye/Merah untuk jawaban salah */
+}
+
+/* Papan Skor Akhir */
+#scoreboard {
+    padding: 30px;
+    background-color: #FFFACD; /* Kuning pucat */
+    border-radius: 15px;
+    border: 5px solid #FF8C00;
+}
+
+#final-score {
+    font-size: 3em;
+    color: #DC143C; /* Merah Crimson */
+    margin: 15px 0;
+}
+
+/* Kelas untuk menyembunyikan elemen */
+.hidden {
+    display: none;
+}
+
+/* Responsif untuk layar kecil (HP) */
+@media (max-width: 500px) {
+    h1 {
+        font-size: 2em;
+    }
+    #question-text {
+        font-size: 2em;
+    }
+    #info-bar {
+        flex-direction: column;
+    }
+    #message {
+        text-align: center;
+        margin: 10px 0;
+    }
+}
+// Variabel Global untuk status permainan
+let currentLevel = 1;
+let score = 0;
+let currentQuestion = {};
+let questionsAnsweredInLevel = 0; // Menghitung soal yang dijawab di level saat ini
+const QUESTIONS_PER_LEVEL = 3; // Jumlah soal yang harus dijawab untuk naik level
+
+// Elemen HTML yang akan kita manipulasi
+const scoreDisplay = document.getElementById('score');
+const levelDisplay = document.getElementById('level-display');
+const questionText = document.getElementById('question-text');
+const answerInput = document.getElementById('answer-input');
+const feedbackText = document.getElementById('feedback-text');
+const gameArea = document.getElementById('game-area');
+const scoreboard = document.getElementById('scoreboard');
+const finalScoreDisplay = document.getElementById('final-score');
+const messageDisplay = document.getElementById('message');
+
+// Daftar pesan semangat dari karakter
+const encouragingMessages = [
+    "Ayo, semangat! Kamu pasti bisa! 🌟",
+    "Data ini butuh kamu! Cepat pecahkan kodenya! 🤖",
+    "Hebat! Terus maju ke level berikutnya! 🎉",
+    "Semua Petualang hebat butuh latihan! Coba lagi! 💖",
+    "Aku tahu kamu pintar! Jangan menyerah! 💡",
+    "Hacker baik bilang, kamu anak yang cerdas! 🔐"
+];
+
+// Fungsi untuk membuat suara (Efek Suara - Hanya placeholder karena tidak bisa load file mp3)
+function playSound(isCorrect) {
+    // Sebagai pengganti file .mp3, kita bisa menggunakan Web Audio API (jika perlu)
+    // Saat ini, kita hanya akan membiarkan feedback visual dan teks.
+    // Jika Anda menambahkan file 'correct.mp3' dan 'wrong.mp3' ke folder yang sama,
+    // Anda bisa mengaktifkan baris di bawah ini:
+    // const audio = new Audio(isCorrect ? 'correct.mp3' : 'wrong.mp3');
+    // audio.play();
+}
+
+// --- LOGIKA PEMBUAT SOAL BERDASARKAN LEVEL ---
+
+// Level 1: Penjumlahan (27 + 15 = ?)
+function generateAddition() {
+    const num1 = Math.floor(Math.random() * 80) + 10; // Angka 10-90
+    const num2 = Math.floor(Math.random() * 80) + 10; // Angka 10-90
+    const question = `${num1} + ${num2} = ?`;
+    const answer = num1 + num2;
+    return { question, answer: String(answer) }; // Jawaban berupa string angka
+}
+
+// Level 2: Pengurangan (45 - 19 = ?)
+function generateSubtraction() {
+    let num1 = Math.floor(Math.random() * 90) + 20; // Angka 20-110
+    let num2 = Math.floor(Math.random() * 50) + 10; // Angka 10-60
+    
+    // Pastikan num1 > num2
+    if (num2 > num1) {
+        [num1, num2] = [num2, num1];
+    }
+    
+    const question = `${num1} - ${num2} = ?`;
+    const answer = num1 - num2;
+    return { question, answer: String(answer) }; // Jawaban berupa string angka
+}
+
+// Level 3: Perkalian Dasar (6 x 7 = ?)
+function generateMultiplication() {
+    const num1 = Math.floor(Math.random() * 8) + 2; // Angka 2-9
+    const num2 = Math.floor(Math.random() * 8) + 2; // Angka 2-9
+    const question = `${num1} × ${num2} = ?`;
+    const answer = num1 * num2;
+    return { question, answer: String(answer) }; // Jawaban berupa string angka
+}
+
+// Level 4: Pecahan Sederhana (Tentukan nama, cth: 1/2, 1/3, 1/4)
+function generateFraction() {
+    const fractions = [
+        { q: "Satu bagian dari dua bagian yang sama disebut...", a: ["setengah", "1/2", "1 per 2"] },
+        { q: "Satu bagian dari tiga bagian yang sama disebut...", a: ["sepertiga", "1/3", "1 per 3"] },
+        { q: "Satu bagian dari empat bagian yang sama disebut...", a: ["seperempat", "1/4", "1 per 4"] },
+        { q: "Pecahan untuk 'satu bagian dari lima' adalah...", a: ["seperlima", "1/5", "1 per 5"] }
+    ];
+    const item = fractions[Math.floor(Math.random() * fractions.length)];
+    return { 
+        question: item.q + " (Tulis angkanya atau namanya!)", 
+        answer: item.a // Jawaban berupa array string kecil
+    };
+}
+
+// Level 5: Bangun Datar (Tentukan nama, cth: segitiga, persegi)
+function generateShape() {
+    const shapes = [
+        { q: "Bangun datar yang punya 3 sisi adalah...", a: ["segitiga"] },
+        { q: "Bangun datar yang punya 4 sisi sama panjang adalah...", a: ["persegi", "bujur sangkar"] },
+        { q: "Bangun datar yang punya 4 sisi (2 panjang, 2 pendek) adalah...", a: ["persegi panjang"] },
+        { q: "Bentuk seperti roda atau koin adalah...", a: ["lingkaran"] }
+    ];
+    const item = shapes[Math.floor(Math.random() * shapes.length)];
+    return { question: item.q, answer: item.a }; // Jawaban berupa array string kecil
+}
+
+// Fungsi utama untuk memuat soal baru
+function loadNewQuestion() {
+    // Tentukan fungsi pembuat soal berdasarkan level
+    let questionGenerator;
+    let levelName = "";
+
+    switch (currentLevel) {
+        case 1:
+            questionGenerator = generateAddition;
+            levelName = "Penjumlahan (Angka)";
+            break;
+        case 2:
+            questionGenerator = generateSubtraction;
+            levelName = "Pengurangan (Angka)";
+            break;
+        case 3:
+            questionGenerator = generateMultiplication;
+            levelName = "Perkalian Dasar (Angka)";
+            break;
+        case 4:
+            questionGenerator = generateFraction;
+            levelName = "Pecahan Sederhana (Kata/Angka)";
+            break;
+        case 5:
+            questionGenerator = generateShape;
+            levelName = "Bangun Datar (Nama)";
+            break;
+        default:
+            // Jika semua level sudah selesai
+            showScoreboard();
+            return; 
+    }
+
+    // Perbarui tampilan level
+    levelDisplay.textContent = `Level ${currentLevel}: ${levelName} 🌐`;
+    
+    // Buat dan tampilkan soal baru
+    currentQuestion = questionGenerator();
+    questionText.textContent = currentQuestion.question;
+
+    // Reset input dan feedback
+    answerInput.value = '';
+    feedbackText.classList.add('hidden');
+    answerInput.focus(); // Fokuskan kursor ke input jawaban
+}
+
+// Fungsi untuk memeriksa jawaban pemain
+window.checkAnswer = function() {
+    const userAnswer = answerInput.value.trim();
+    // Jika jawaban kosong, jangan lakukan apa-apa
+    if (!userAnswer) return; 
+
+    // Proses jawaban, ubah ke huruf kecil dan hilangkan spasi (untuk soal kata/pecahan)
+    const processedAnswer = userAnswer.toLowerCase().replace(/\s/g, ''); 
+
+    let isCorrect = false;
+
+    if (currentLevel >= 4) {
+        // Untuk Level 4 & 5 (Pecahan & Bangun Datar), jawaban berupa array string
+        isCorrect = currentQuestion.answer.includes(processedAnswer);
+    } else {
+        // Untuk Level 1, 2, 3 (Angka), jawaban berupa string angka
+        const correctAnswer = String(currentQuestion.answer).toLowerCase();
+        isCorrect = processedAnswer === correctAnswer;
+    }
+    
+    feedbackText.classList.remove('hidden');
+
+    if (isCorrect) {
+        playSound(true);
+        feedbackText.textContent = "🥳 Yeaay! Jawabanmu BENAR! Lanjut ke data berikutnya! 🎉";
+        feedbackText.className = 'correct'; // Kelas CSS untuk warna hijau
+        updateScore(10); // Tambah skor 10
+        questionsAnsweredInLevel++;
+
+        // Pindah ke soal berikutnya setelah jeda singkat
+        setTimeout(() => {
+            if (currentLevel < 5 && questionsAnsweredInLevel >= QUESTIONS_PER_LEVEL) {
+                // Naik level jika sudah menjawab cukup soal
+                currentLevel++;
+                questionsAnsweredInLevel = 0; // Reset counter
+            }
+            
+            if (currentLevel > 5) {
+                showScoreboard(); // Game Selesai
+            } else {
+                loadNewQuestion(); // Muat soal baru (bisa di level yang sama atau level baru)
+            }
+        }, 1500); // Tunda sebentar agar pemain bisa melihat feedback
+    } else {
+        playSound(false);
+        feedbackText.textContent = "❌ Hmm, sepertinya ada yang keliru! Coba hitung lagi! Semangat! 💖";
+        feedbackText.className = 'wrong'; // Kelas CSS untuk warna merah
+        
+        // Tampilkan pesan semangat acak
+        const randomMessage = encouragingMessages[Math.floor(Math.random() * encouragingMessages.length)];
+        messageDisplay.textContent = "🧚‍♂️ " + randomMessage; // Tambah emoji teman bantuan
+
+        // Reset input agar bisa coba lagi
+        answerInput.value = '';
+        answerInput.focus();
+    }
+};
+
+// Fungsi untuk memperbarui dan menampilkan skor
+function updateScore(points) {
+    score += points;
+    scoreDisplay.textContent = score;
+}
+
+// Fungsi untuk menampilkan papan skor akhir
+function showScoreboard() {
+    gameArea.classList.add('hidden');
+    scoreboard.classList.remove('hidden');
+    finalScoreDisplay.textContent = score;
+    messageDisplay.textContent = "Hebat! Kamu pahlawan data! 💖";
+}
+
+// Fungsi untuk memulai atau mengulang game
+window.startGame = function() {
+    currentLevel = 1;
+    score = 0;
+    questionsAnsweredInLevel = 0;
+    updateScore(0); // Reset skor di tampilan
+    
+    // Tampilkan area game dan sembunyikan scoreboard
+    gameArea.classList.remove('hidden');
+    scoreboard.classList.add('hidden');
+    
+    // Mulai dengan soal pertama
+    loadNewQuestion();
+    messageDisplay.textContent = encouragingMessages[0]; // Pesan awal
+}
+
+// Memulai game saat halaman dimuat
+document.addEventListener('DOMContentLoaded', startGame);
